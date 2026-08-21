@@ -7,12 +7,14 @@ This is the factual disclosure for the current Deictic prototype. It should be u
 | Tool/model | Purpose | Where used |
 |---|---|---|
 | Codex (GPT-5-based coding assistant) | Implementation assistance, debugging, test authoring, and refactoring | Repository scaffold, `lib/`, `app/`, and `components/` |
+| OpenAI `gpt-5.4-nano` (configurable with `DEICTIC_VISION_MODEL`) | Optional live visual target extraction and deictic phrase-to-target resolution from browser-extracted lecture frames | Server-only `lib/provider.ts`, called by `app/api/analyze-upload/route.ts` when `OPENAI_API_KEY` is configured |
+| OpenAI `gpt-transcribe` (configurable with `DEICTIC_TRANSCRIBE_MODEL`) | Optional timestamped speech-to-text from a browser-captured video audio track | Server-only `app/api/transcribe/route.ts` when `OPENAI_API_KEY` is configured |
 
-No speech model, vision-language model, hosted inference API, or Featherless AI model is used by the current public demo path.
+The public seeded demo path does not call the runtime model; its proof remains deterministic and keyless. The upload lab's live path calls the disclosed model only when a server key is configured and reports configuration/provider failures instead of substituting fixture results.
 
 ## Featherless AI
 
-Not used in this version. `lib/provider.ts` keeps a provider boundary available for a future disclosed inference provider, but no Featherless request or model output is presented as part of this demo.
+Not used in this version. The provider abstraction allows a Featherless adapter to be added without changing the UI, but no Featherless request or model output is presented.
 
 ## Dataset disclosure
 
@@ -20,7 +22,7 @@ Dataset: self-collected/synthetic demo fixture created for this project.
 
 - Source: authored by the team in `data/fixture.ts`.
 - License/status: project-authored synthetic data; no third-party dataset is included.
-- Use: two authored seeded STEM fixtures (ten mechanics references and six energy-transfer references), frame descriptions, visual-target metadata, ground-truth bounding boxes, and one adversarial changed-target case. Custom uploads are processed only for browser metadata and entered-caption phrase diagnostics.
+- Use: two authored seeded STEM fixtures (ten mechanics references and six energy-transfer references), frame descriptions, visual-target metadata, ground-truth bounding boxes, and one adversarial changed-target case. Custom uploads are processed in-browser into representative frames and, when requested, a captured audio file; optional live providers analyze those inputs and return disclosed transcript/target outputs.
 - Media note: the lecture visuals are generated with HTML/CSS in the application; there is no scraped or third-party video/audio asset.
 
 ## Coding-assistant disclosure

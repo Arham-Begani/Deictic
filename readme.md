@@ -37,16 +37,19 @@ npm run build
 - Adversarial replay that invalidates the previous target when the target moves and changes.
 - Keyboard-visible controls, responsive layout, and reduced-motion CSS support.
 - A second seeded STEM domain (`/lab`) for energy transfer, including an `object` target for a battery source.
-- A browser-local custom-video sandbox that validates file type/size, reads duration metadata asynchronously, previews the video, and runs real deictic phrase detection on an entered caption.
+- A custom-video lab that validates files, reads duration metadata, extracts five representative frames in the browser, and sends only those frames plus an entered caption to a server-side vision provider when configured.
+- A live analysis response that returns model-generated target boxes and phrase-to-target links as structured data; unlinked phrases remain visibly unresolved.
 - Resolution diagnostics that identify successful targets, missing targets, confidence, timestamps, and honest blockers.
 
 The current fixture produces the measured result `10 -> 0` for unresolved deictic references and `10/10` correctly resolved. The UI recalculates this result at runtime; it does not read a display-only constant.
 
 ## Honest boundary / what is mocked
 
-The seeded lectures are synthetic fixtures: their transcripts, frame artwork, target metadata, and ground-truth annotations are authored for this proof. The custom sandbox accepts a local video and processes browser metadata, but does not upload, transcribe audio, or extract visual targets with a live vision model. The resolver itself is real deterministic application logic, and seeded ground-truth annotations are used only to evaluate its output after resolution.
+The seeded lectures are synthetic fixtures: their transcripts, frame artwork, target metadata, and ground-truth annotations are authored for this proof. The seeded proof is deterministic by design and is not presented as model output. The custom lab extracts frames locally, then the `/api/analyze-upload` route can call the configured server-side OpenAI vision provider. That response is the source of live target boxes and phrase links; there is no hard-coded success fallback.
 
-`lib/provider.ts` defines the `VisionLanguageProvider` seam. The public path uses a keyless `FixtureVisionLanguageProvider`; no external model or Featherless AI inference is claimed or required.
+The live upload path requires `OPENAI_API_KEY` on the server and uses `DEICTIC_VISION_MODEL` when supplied (default: `gpt-5.4-nano`) and `DEICTIC_TRANSCRIBE_MODEL` when supplied (default: `gpt-transcribe`). The public seeded judge path remains keyless. When configured, the lab captures a video's audio track in the browser, requests timestamped `verbose_json` segments from `/api/transcribe`, and lets the user review that transcript before visual analysis. An entered caption remains available for testing when a video has no audio track or transcription is unavailable.
+
+`lib/provider.ts` defines the `VisionLanguageProvider` seam. `FixtureVisionLanguageProvider` serves the deterministic proof fixture, while `OpenAIVisionLanguageProvider` handles structured live visual analysis without exposing a key to the browser.
 
 ## Repository structure
 

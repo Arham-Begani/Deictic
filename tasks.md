@@ -43,12 +43,14 @@
 ## P2 - Built
 
 - [x] Upload a custom short video locally with type/size validation and preview.
-- [x] Process custom video metadata asynchronously in the browser.
+- [x] Process custom video metadata and extract five representative frames asynchronously in the browser.
+- [x] Add a server-only structured vision-provider route for live frame target extraction and phrase-to-target resolution.
+- [x] Capture local video audio and add server-only timestamped transcription.
 - [x] Add a second STEM domain (energy transfer).
 - [x] Add a second visual-target type (`object`, used for the battery source).
 - [x] Add richer error diagnostics for uploads and seeded resolutions.
 
-Custom uploads intentionally stop at browser metadata and caption phrase detection. Automatic transcription and visual-target extraction remain outside this version's honest boundary.
+Custom uploads support real live audio transcription and visual analysis when `OPENAI_API_KEY` is configured on the server. The user can review timestamped transcript segments before running frame analysis; no fixture result is substituted when the provider is unavailable.
 
 ## Explicitly do not build
 

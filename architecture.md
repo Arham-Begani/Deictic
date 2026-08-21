@@ -91,7 +91,8 @@ Keep model calls behind one server-side adapter:
 ```ts
 interface VisionLanguageProvider {
   analyzeFrame(input: AnalyzeFrameInput): Promise<AnalyzeFrameOutput>
-  resolveReference(input: ResolveReferenceInput): Promise<ResolveReferenceOutput>
+  resolveReference(input: ResolveReferenceInput): Promise<ResolutionResult>
+  analyzeLecture(input: AnalyzeLectureInput): Promise<LiveAnalysisResult>
 }
 ```
 
@@ -101,7 +102,7 @@ This makes provider/model replacement possible without rewriting the application
 
 The seeded judge path must have deterministic evaluation fixtures.
 
-Model output can be cached for the seeded demo if the cache represents a genuine prior inference result generated during the allowed build window. Do not present cached data as a live inference result.
+The seeded fixture uses authored metadata and deterministic resolution. The upload path sends browser-extracted frames to the configured server-only provider and uses its structured response; if no provider is configured, the UI reports the blocker and never falls back to a seeded success.
 
 ## Security
 

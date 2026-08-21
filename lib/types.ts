@@ -90,6 +90,43 @@ export type ProofMetrics = {
   accuracy: number;
 };
 
+export type AnalysisFrame = {
+  id: string;
+  timeMs: number;
+  title: string;
+  imageDataUrl: string;
+};
+
+export type LiveReferenceResolution = {
+  phrase: string;
+  frameId: string | null;
+  targetId: string | null;
+  confidence: number;
+  reason: string;
+};
+
+export type LiveAnalysisResult = {
+  provider: "openai" | "fixture";
+  model: string;
+  detectedPhrases: string[];
+  targets: VisualTarget[];
+  resolutions: LiveReferenceResolution[];
+};
+
+export type TranscriptSegment = {
+  id: number;
+  startMs: number;
+  endMs: number;
+  text: string;
+};
+
+export type LiveTranscriptionResult = {
+  provider: "openai";
+  model: string;
+  text: string;
+  segments: TranscriptSegment[];
+};
+
 export type AdversarialFixture = {
   id: string;
   label: string;

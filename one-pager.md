@@ -53,7 +53,7 @@ Deictic does not replace interpreters and does not claim to solve every accessib
 
 ### Built with
 
-Next.js, TypeScript, deterministic fixture logic, HTML/CSS visual frames, and Codex coding assistance. No external runtime model or API is used in the public seeded path. The fixture is synthetic and authored for this project.
+Next.js, TypeScript, deterministic fixture logic, HTML/CSS visual frames, an optional server-only OpenAI vision provider for live uploaded-frame analysis, and Codex coding assistance. No external runtime model or API is used in the public seeded path. The proof fixture is synthetic and authored for this project.
 
 ### Public demo
 
@@ -65,4 +65,4 @@ GitHub repository URL is pending publication; this workspace has no configured G
 
 ### Boundary
 
-Deictic proves reference resolution for this tested lecture format. It does not prove universal STEM accessibility, interpreter replacement, or general lecture understanding.
+Deictic proves reference resolution for this tested lecture format and exposes a live frame-analysis path when a server provider is configured. It does not prove universal STEM accessibility, interpreter replacement, automatic transcription for arbitrary uploads, or general lecture understanding.

@@ -1225,6 +1225,42 @@ a {
   background: #f4f6f4;
 }
 
+.proof-history {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.proof-history-title {
+  margin-bottom: 8px;
+  color: var(--ink-soft);
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.proof-history-row {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 0;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+}
+
+.proof-history-row strong {
+  color: var(--green);
+  font-size: 11px;
+}
+
+.proof-history-row span:last-child {
+  text-align: right;
+}
+
 .adversarial-panel {
   overflow: hidden;
 }

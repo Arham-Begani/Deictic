@@ -3,6 +3,7 @@ import type { AdversarialResult, ProofMetrics } from "@/lib/types";
 type ProofPanelProps = {
   metrics: ProofMetrics;
   lastRun: ProofMetrics | null;
+  history: ProofMetrics[];
   isVerifying: boolean;
   onRunVerification: () => void;
   adversarialResult: AdversarialResult | null;
@@ -10,7 +11,7 @@ type ProofPanelProps = {
   onRunAdversarial: () => void;
 };
 
-export function ProofPanel({ metrics, lastRun, isVerifying, onRunVerification, adversarialResult, isRunningAdversarial, onRunAdversarial }: ProofPanelProps) {
+export function ProofPanel({ metrics, lastRun, history, isVerifying, onRunVerification, adversarialResult, isRunningAdversarial, onRunAdversarial }: ProofPanelProps) {
   const displayed = lastRun ?? metrics;
   return <>
     <section className="panel proof-panel" aria-labelledby="proof-title">
@@ -22,6 +23,7 @@ export function ProofPanel({ metrics, lastRun, isVerifying, onRunVerification, a
         <div className="proof-metric"><span>Correctly resolved</span><strong className="good">{displayed.correctlyResolved}/{displayed.totalDeicticReferences}</strong></div>
         <div className="proof-actions"><button className="button button-primary" type="button" onClick={onRunVerification} disabled={isVerifying}>{isVerifying ? "Replaying fixture…" : lastRun ? "Run verification again" : "Run verification"}</button><button className="button button-quiet" type="button" onClick={onRunAdversarial} disabled={isRunningAdversarial}>{isRunningAdversarial ? "Testing changed target…" : "Run adversarial test"}</button></div>
         <p className={`proof-status${lastRun ? "" : " pending"}`}>{lastRun ? `Measured by replaying the ${displayed.totalDeicticReferences}-reference fixture in this browser session.` : "Numbers above are calculated from the seeded evaluation fixture. Run verification to replay it."}</p>
+        {history.length > 0 ? <div className="proof-history"><div className="proof-history-title">Verification history</div>{history.map((run, index) => <div className="proof-history-row" key={`${index}-${run.correctlyResolved}`}><span>Run {history.length - index}</span><strong>{run.baselineUnresolved} → {run.deicticUnresolved}</strong><span>{run.correctlyResolved}/{run.totalDeicticReferences} correct</span></div>)}</div> : null}
       </div>
     </section>
     <section className="panel adversarial-panel" aria-labelledby="adversarial-title">

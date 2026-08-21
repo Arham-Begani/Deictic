@@ -38,6 +38,7 @@ export function DemoExperience() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [highlightedTargetId, setHighlightedTargetId] = useState<string | null>("target-negative-term");
   const [lastRun, setLastRun] = useState<ProofMetrics | null>(null);
+  const [verificationHistory, setVerificationHistory] = useState<ProofMetrics[]>([]);
   const [isVerifying, setIsVerifying] = useState(false);
   const [adversarialResult, setAdversarialResult] = useState<ReturnType<typeof runAdversarialVerification> | null>(null);
   const [isRunningAdversarial, setIsRunningAdversarial] = useState(false);
@@ -79,7 +80,9 @@ export function DemoExperience() {
   const runVerification = () => {
     setIsVerifying(true);
     window.setTimeout(() => {
-      setLastRun(calculateProofMetrics(lectureFixture));
+      const result = calculateProofMetrics(lectureFixture);
+      setLastRun(result);
+      setVerificationHistory((history) => [result, ...history].slice(0, 4));
       setIsVerifying(false);
     }, 420);
   };
@@ -101,7 +104,7 @@ export function DemoExperience() {
 
           <section className="panel timeline-panel" aria-labelledby="transcript-title"><div className="panel-header"><div className="panel-title" id="transcript-title"><span className="panel-title-mark" aria-hidden="true" />Transcript + timeline</div><span className="panel-kicker">10 references indexed</span></div><div className="timeline-controls"><button className="play-button" type="button" onClick={() => setIsPlaying((playing) => !playing)} aria-label={isPlaying ? "Pause lecture" : "Play lecture"}><PlayIcon playing={isPlaying} /></button><input className="scrubber" type="range" min="0" max={lectureFixture.durationMs} step="500" value={currentTimeMs} onChange={(event) => { setCurrentTimeMs(Number(event.target.value)); setHighlightedTargetId(null); }} aria-label="Lecture timeline" /><span className="timecode mono">{formatTime(currentTimeMs)} / {formatTime(lectureFixture.durationMs)}</span></div><div className="timeline-track" aria-label="Caption timeline">{lectureFixture.captions.map((caption) => <button key={caption.id} type="button" className={`timeline-button${caption.id === currentCaption.id ? " is-active" : ""}`} style={{ left: `${(caption.startMs / lectureFixture.durationMs) * 100}%` }} onClick={() => selectCaption(caption)}><span className="mono">{formatTime(caption.startMs)}</span><br />{caption.text}</button>)}</div><div className="caption-comparison"><div className="caption-card"><div className="caption-card-label"><span>Normal caption</span><span>speech only</span></div><p className="caption-text">“{currentCaption.text}”</p></div><div className="caption-card resolved"><div className="caption-card-label"><span>Deictic caption</span><span>reference linked</span></div><p className="caption-text">“{renderResolvedCaption(currentCaption, lectureFixture.references, resolutions, selectReference)}”</p></div></div></section>
         </div>
-        <aside className="demo-side-column" aria-label="Reference and proof panels"><ReferenceInspector reference={inspectorReference} resolution={inspectorResolution} target={inspectorTarget} /><ProofPanel metrics={fixtureMetrics} lastRun={lastRun} isVerifying={isVerifying} onRunVerification={runVerification} adversarialResult={adversarialResult} isRunningAdversarial={isRunningAdversarial} onRunAdversarial={runAdversarial} /></aside>
+        <aside className="demo-side-column" aria-label="Reference and proof panels"><ReferenceInspector reference={inspectorReference} resolution={inspectorResolution} target={inspectorTarget} /><ProofPanel metrics={fixtureMetrics} lastRun={lastRun} history={verificationHistory} isVerifying={isVerifying} onRunVerification={runVerification} adversarialResult={adversarialResult} isRunningAdversarial={isRunningAdversarial} onRunAdversarial={runAdversarial} /></aside>
       </div>
     </main>
   </>;

@@ -33,7 +33,7 @@
 - [x] Clear before/after caption comparison.
 - [x] Show exact source timestamp.
 - [x] Show confidence without overstating it.
-- [ ] Show verification result history.
+- [x] Show verification result history.
 - [x] Add keyboard navigation.
 - [x] Add accessible focus states.
 - [x] Add reduced-motion support.

@@ -61,4 +61,4 @@ See [`disclosures.md`](./disclosures.md) for the actual coding assistant and syn
 
 ## Hackathon
 
-Suvidha AI Virtual Hackathon 2026. The repository contains no prior app scaffold or Git history at the start of implementation in this workspace; event-window commit history still needs to be created in the public repository by the team.
+Suvidha AI Virtual Hackathon 2026. This workspace now has an honest local Git history and a live Vercel demo. Public GitHub publication still requires the team's GitHub repository/remote credentials.

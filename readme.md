@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000/demo`. No login, API key, upload, or external service is required.
+Open `http://localhost:3000/demo`. No login, API key, or external service is required. The extension lab is available at `http://localhost:3000/lab`.
 
 Public demo: [deictic.vercel.app](https://deictic.vercel.app)
 
@@ -36,21 +36,24 @@ npm run build
 - Verification replay that calculates baseline unresolved, Deictic unresolved, and correctly resolved values from the fixture.
 - Adversarial replay that invalidates the previous target when the target moves and changes.
 - Keyboard-visible controls, responsive layout, and reduced-motion CSS support.
+- A second seeded STEM domain (`/lab`) for energy transfer, including an `object` target for a battery source.
+- A browser-local custom-video sandbox that validates file type/size, reads duration metadata asynchronously, previews the video, and runs real deictic phrase detection on an entered caption.
+- Resolution diagnostics that identify successful targets, missing targets, confidence, timestamps, and honest blockers.
 
 The current fixture produces the measured result `10 -> 0` for unresolved deictic references and `10/10` correctly resolved. The UI recalculates this result at runtime; it does not read a display-only constant.
 
 ## Honest boundary / what is mocked
 
-The lecture is a synthetic seeded fixture: its transcript, frame artwork, target metadata, and ground-truth annotations are authored for this proof. There is no live audio transcription, video upload, or live vision-model extraction in this version. The resolver itself is real deterministic application logic, and the ground-truth annotations are used only to evaluate its output after resolution.
+The seeded lectures are synthetic fixtures: their transcripts, frame artwork, target metadata, and ground-truth annotations are authored for this proof. The custom sandbox accepts a local video and processes browser metadata, but does not upload, transcribe audio, or extract visual targets with a live vision model. The resolver itself is real deterministic application logic, and seeded ground-truth annotations are used only to evaluate its output after resolution.
 
 `lib/provider.ts` defines the `VisionLanguageProvider` seam. The public path uses a keyless `FixtureVisionLanguageProvider`; no external model or Featherless AI inference is claimed or required.
 
 ## Repository structure
 
 ```text
-app/          Next.js routes and global styles
+app/          Next.js routes and global styles (`/`, `/demo`, `/lab`)
 components/   Lecture viewer, captions, inspector, proof UI
-data/         Synthetic lecture/evaluation/adversarial fixtures
+data/         Synthetic lecture/evaluation/adversarial fixtures and energy domain
 lib/          Types, resolver, proof engine, provider boundary, tests
 *.md          Project brief, proof plan, one-pager, disclosures
 ```

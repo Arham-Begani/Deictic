@@ -12,6 +12,10 @@ import type {
 const DEICTIC_PHRASES = [
   "this equation",
   "that equation",
+  "this component",
+  "that component",
+  "this node",
+  "that node",
   "this term",
   "that term",
   "this vector",
@@ -32,6 +36,8 @@ const DEICTIC_PHRASES = [
 
 const phraseTypeHints: Record<string, VisualTarget["type"][]> = {
   equation: ["equation"],
+  component: ["object"],
+  node: ["region", "object"],
   term: ["equation_term"],
   vector: ["region", "object"],
   value: ["equation_term"],

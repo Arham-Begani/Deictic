@@ -62,6 +62,7 @@ export default function HomePage() {
           <div className="landing-strip-item"><strong>One concrete action</strong><span>Click the reference and the exact target lights up.</span></div>
           <div className="landing-strip-item"><strong>One honest proof</strong><span>Baseline, resolved, and adversarial metrics are replayable.</span></div>
         </section>
+        <section className="landing-lab-callout" aria-label="Explore the extension lab"><div><div className="eyebrow">For builders / bounded extensions</div><h2 className="display">Ready to test another domain?</h2><p>The extension lab adds energy-transfer fixtures, object targets, and a browser-local custom-video sandbox with explicit diagnostics.</p></div><Link className="button button-secondary" href="/lab">Open extension lab <ArrowIcon /></Link></section>
       </main>
 
       <footer className="footer">A focused prototype for deaf STEM learners. Deictic does not replace interpreters.</footer>

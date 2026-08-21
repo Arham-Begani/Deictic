@@ -40,13 +40,15 @@
 - [x] Add accessible focus states.
 - [x] Add reduced-motion support.
 
-## P2 - Not built
+## P2 - Built
 
-- [ ] Upload a custom short video.
-- [ ] Process a custom lecture asynchronously.
-- [ ] Add a second STEM domain.
-- [ ] Add a second visual-target type.
-- [ ] Add richer error diagnostics.
+- [x] Upload a custom short video locally with type/size validation and preview.
+- [x] Process custom video metadata asynchronously in the browser.
+- [x] Add a second STEM domain (energy transfer).
+- [x] Add a second visual-target type (`object`, used for the battery source).
+- [x] Add richer error diagnostics for uploads and seeded resolutions.
+
+Custom uploads intentionally stop at browser metadata and caption phrase detection. Automatic transcription and visual-target extraction remain outside this version's honest boundary.
 
 ## Explicitly do not build
 

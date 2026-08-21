@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adversarialFixture, lectureFixture } from "../data/fixture";
+import { energyFixture } from "../data/energy-fixture";
 import {
   calculateProofMetrics,
   detectDeicticPhrases,
@@ -33,5 +34,13 @@ describe("deictic reference pipeline", () => {
     expect(result.status).toBe("invalidated");
     expect(result.reason).toBe("target_moved");
     expect(result.currentTargetLabel).toBe("v₀");
+  });
+
+  it("runs the same proof engine for the second energy domain and its object target", () => {
+    const metrics = calculateProofMetrics(energyFixture);
+    expect(energyFixture.targets.some((target) => target.type === "object")).toBe(true);
+    expect(metrics.totalDeicticReferences).toBe(6);
+    expect(metrics.deicticUnresolved).toBe(0);
+    expect(metrics.correctlyResolved).toBe(6);
   });
 });

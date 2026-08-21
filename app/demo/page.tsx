@@ -11,7 +11,7 @@ export default function DemoPage() {
             Deictic
           </Link>
           <nav className="header-nav" aria-label="Demo navigation">
-            <span className="mono">seeded public fixture</span>
+            <Link className="mono" href="/lab">Explore the lab</Link>
             <Link className="button button-secondary" href="/">About</Link>
           </nav>
         </header>

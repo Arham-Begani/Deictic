@@ -20,7 +20,7 @@ Dataset: self-collected/synthetic demo fixture created for this project.
 
 - Source: authored by the team in `data/fixture.ts`.
 - License/status: project-authored synthetic data; no third-party dataset is included.
-- Use: ten timestamped STEM caption examples, frame descriptions, visual-target metadata, ground-truth bounding boxes, and one adversarial changed-target case.
+- Use: two authored seeded STEM fixtures (ten mechanics references and six energy-transfer references), frame descriptions, visual-target metadata, ground-truth bounding boxes, and one adversarial changed-target case. Custom uploads are processed only for browser metadata and entered-caption phrase diagnostics.
 - Media note: the lecture visuals are generated with HTML/CSS in the application; there is no scraped or third-party video/audio asset.
 
 ## Coding-assistant disclosure

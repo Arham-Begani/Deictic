@@ -19,6 +19,8 @@
 - [x] Add verification action.
 - [x] Add adversarial fixture.
 - [x] Make the demo work without login/API key from the judge's perspective.
+- [x] Publish the public demo at `https://deictic.vercel.app`.
+- [ ] Publish the public GitHub repository (requires a GitHub remote/credential).
 - [x] Test production build.
 - [ ] Test fresh-browser access (browser unavailable in this workspace).
 - [x] Add README.

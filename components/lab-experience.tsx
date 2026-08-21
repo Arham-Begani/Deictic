@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { energyFixture } from "@/data/energy-fixture";
 import { calculateProofMetrics, detectCaptionReferences, detectDeicticPhrases, resolveFixture } from "@/lib/deictic";
 import type { Caption, LectureFixture, ProofMetrics, Reference, ResolutionResult, VisualTarget } from "@/lib/types";
@@ -76,6 +76,7 @@ export function LabExperience() {
   const [customCaption, setCustomCaption] = useState("Now this becomes negative.");
   const [customDiagnostics, setCustomDiagnostics] = useState<CustomDiagnostic[] | null>(null);
   const [isAnalyzingCaption, setIsAnalyzingCaption] = useState(false);
+  const processRequestId = useRef(0);
 
   const energyMetrics = useMemo(() => calculateProofMetrics(energyFixture), []);
   const energyResolutions = useMemo(() => new Map(resolveFixture(energyFixture).map((result) => [result.referenceId, result])), []);
@@ -114,9 +115,12 @@ export function LabExperience() {
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    const requestId = processRequestId.current + 1;
+    processRequestId.current = requestId;
     setMediaName(file.name);
     setMediaSize(file.size);
     setMediaDurationMs(null);
+    setMediaUrl(null);
     setCustomDiagnostics(null);
     setProcessError(null);
     if (!file.type.startsWith("video/")) {
@@ -136,16 +140,24 @@ export function LabExperience() {
     setProcessStatus("processing");
     setProcessStep("Validating local video…");
     await wait(220);
+    if (requestId !== processRequestId.current) return;
     try {
       setProcessStep("Reading duration and browser metadata…");
       const duration = await readVideoMetadata(nextUrl);
+      if (requestId !== processRequestId.current) return;
+      if (duration <= 0) throw new Error("The browser returned no usable video duration.");
+      if (duration > 10 * 60 * 1000) throw new Error("Keep custom videos under 10 minutes for this local sandbox.");
       setMediaDurationMs(duration);
       await wait(220);
+      if (requestId !== processRequestId.current) return;
       setProcessStep("Preparing a local frame timeline…");
       await wait(260);
+      if (requestId !== processRequestId.current) return;
       setProcessStatus("ready");
       setProcessStep("Ready for manual reference review.");
     } catch (error) {
+      if (requestId !== processRequestId.current) return;
+      setMediaDurationMs(null);
       setProcessStatus("error");
       setProcessStep("Could not process video metadata.");
       setProcessError(error instanceof Error ? error.message : "The browser could not process this file.");
@@ -209,5 +221,5 @@ type CustomVideoSandboxProps = {
 };
 
 function CustomVideoSandbox({ mediaName, mediaSize, mediaDurationMs, mediaUrl, processStatus, processStep, processError, customCaption, setCustomCaption, customDiagnostics, isAnalyzingCaption, onFileChange, onAnalyzeCaption }: CustomVideoSandboxProps) {
-  return <div className="custom-lab-grid"><section className="panel custom-upload-panel" aria-labelledby="custom-upload-title"><div className="panel-header"><div className="panel-title" id="custom-upload-title"><span className="panel-title-mark" aria-hidden="true" />Custom short video</div><span className="panel-kicker">browser-local processing</span></div><div className="custom-upload-content"><label className="upload-dropzone" htmlFor="custom-video-input"><span className="upload-icon" aria-hidden="true">↑</span><strong>{mediaName ? "Choose a different video" : "Choose a video file"}</strong><span>MP4, WebM, or another browser-supported video · max 100 MB</span><input id="custom-video-input" type="file" accept="video/*" onChange={onFileChange} /></label><div className={`process-state process-${processStatus}`}><span className="process-state-dot" aria-hidden="true" /><div><strong>{processStep}</strong><span>{processStatus === "ready" && mediaName ? `${mediaName} · ${formatBytes(mediaSize ?? 0)}${mediaDurationMs ? ` · ${formatTime(mediaDurationMs)}` : ""}` : "Metadata-only. No file is uploaded to a server."}</span></div></div>{processError ? <div className="diagnostic-row diagnostic-error"><span className="diagnostic-icon" aria-hidden="true">×</span><div><strong>Processing error</strong><span>{processError}</span></div></div> : null}{mediaUrl && processStatus !== "error" ? <video className="custom-video-preview" controls preload="metadata" src={mediaUrl}><track kind="captions" /></video> : <div className="custom-video-empty">Your local lecture preview will appear here after a valid video is selected.</div>}</div></section><section className="panel custom-analysis-panel" aria-labelledby="custom-analysis-title"><div className="panel-header"><div className="panel-title" id="custom-analysis-title"><span className="panel-title-mark" aria-hidden="true" />Custom caption analysis</div><span className="panel-kicker">real detector / honest boundary</span></div><div className="custom-analysis-content"><label className="field-label" htmlFor="custom-caption">Caption sentence</label><textarea id="custom-caption" value={customCaption} onChange={(event) => setCustomCaption(event.target.value)} rows={4} placeholder="Type a caption containing this, that, here…" /><p className="field-help">The phrase detector runs locally against your text. Target resolution stays blocked until visual targets are annotated or extracted.</p><button className="button button-primary lab-full-button" type="button" onClick={onAnalyzeCaption} disabled={isAnalyzingCaption}>{isAnalyzingCaption ? "Analyzing caption…" : "Analyze caption"}</button>{customDiagnostics ? <div className="diagnostics-list">{customDiagnostics.map((diagnostic, index) => <DiagnosticRow key={`${diagnostic.title}-${index}`} diagnostic={diagnostic} />)}</div> : <div className="custom-analysis-empty">Run the analysis to see detected references, media readiness, and any honest blockers.</div>}</div></section></div>;
+  return <div className="custom-lab-grid"><section className="panel custom-upload-panel" aria-labelledby="custom-upload-title"><div className="panel-header"><div className="panel-title" id="custom-upload-title"><span className="panel-title-mark" aria-hidden="true" />Custom short video</div><span className="panel-kicker">browser-local processing</span></div><div className="custom-upload-content"><label className="upload-dropzone" htmlFor="custom-video-input"><span className="upload-icon" aria-hidden="true">↑</span><strong>{mediaName ? "Choose a different video" : "Choose a video file"}</strong><span>MP4, WebM, or another browser-supported video · max 100 MB · max 10 minutes</span><input id="custom-video-input" type="file" accept="video/*" onChange={onFileChange} /></label><div className={`process-state process-${processStatus}`}><span className="process-state-dot" aria-hidden="true" /><div><strong>{processStep}</strong><span>{processStatus === "ready" && mediaName ? `${mediaName} · ${formatBytes(mediaSize ?? 0)}${mediaDurationMs ? ` · ${formatTime(mediaDurationMs)}` : ""}` : "Metadata-only. No file is uploaded to a server."}</span></div></div>{processError ? <div className="diagnostic-row diagnostic-error"><span className="diagnostic-icon" aria-hidden="true">×</span><div><strong>Processing error</strong><span>{processError}</span></div></div> : null}{mediaUrl && processStatus !== "error" ? <video className="custom-video-preview" controls preload="metadata" src={mediaUrl}><track kind="captions" /></video> : <div className="custom-video-empty">Your local lecture preview will appear here after a valid video is selected.</div>}</div></section><section className="panel custom-analysis-panel" aria-labelledby="custom-analysis-title"><div className="panel-header"><div className="panel-title" id="custom-analysis-title"><span className="panel-title-mark" aria-hidden="true" />Custom caption analysis</div><span className="panel-kicker">real detector / honest boundary</span></div><div className="custom-analysis-content"><label className="field-label" htmlFor="custom-caption">Caption sentence</label><textarea id="custom-caption" value={customCaption} onChange={(event) => setCustomCaption(event.target.value)} rows={4} placeholder="Type a caption containing this, that, here…" /><p className="field-help">The phrase detector runs locally against your text. Target resolution stays blocked until visual targets are annotated or extracted.</p><button className="button button-primary lab-full-button" type="button" onClick={onAnalyzeCaption} disabled={isAnalyzingCaption}>{isAnalyzingCaption ? "Analyzing caption…" : "Analyze caption"}</button>{customDiagnostics ? <div className="diagnostics-list">{customDiagnostics.map((diagnostic, index) => <DiagnosticRow key={`${diagnostic.title}-${index}`} diagnostic={diagnostic} />)}</div> : <div className="custom-analysis-empty">Run the analysis to see detected references, media readiness, and any honest blockers.</div>}</div></section></div>;
 }

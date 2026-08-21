@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-build/
+.vercel/
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
+
+.vercel

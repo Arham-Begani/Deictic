@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { lectureFixture } from "@/data/fixture";
+import { calculateProofMetrics } from "@/lib/deictic";
 
 function ArrowIcon() {
   return (
@@ -9,6 +11,9 @@ function ArrowIcon() {
 }
 
 export default function HomePage() {
+  // Computed from the fixture at render time, never a copied-in constant.
+  const metrics = calculateProofMetrics(lectureFixture);
+
   return (
     <div className="site-shell">
       <header className="site-header">
@@ -61,6 +66,35 @@ export default function HomePage() {
           <div className="landing-strip-item"><strong>One narrow barrier</strong><span>Visual references disappear when speech is captioned alone.</span></div>
           <div className="landing-strip-item"><strong>One concrete action</strong><span>Click the reference and the exact target lights up.</span></div>
           <div className="landing-strip-item"><strong>One honest proof</strong><span>Baseline, resolved, and adversarial metrics are replayable.</span></div>
+        </section>
+
+        <section className="landing-proof" aria-label="Measured result on the seeded fixture">
+          <div className="landing-proof-head">
+            <div className="eyebrow">Measured on the seeded fixture</div>
+            <h2 className="display">The resolver has to choose, not just point.</h2>
+            <p>
+              Every frame carries several plausible targets. These numbers are recalculated from the fixture each time
+              this page renders.
+            </p>
+          </div>
+          <div className="landing-proof-grid">
+            <div className="landing-proof-stat">
+              <strong>{metrics.candidatesConsidered}</strong>
+              <span>candidate targets weighed across {metrics.totalDeicticReferences} references</span>
+            </div>
+            <div className="landing-proof-stat">
+              <strong>{metrics.baselineUnresolved}</strong>
+              <span>unresolved with plain captions</span>
+            </div>
+            <div className="landing-proof-stat warn">
+              <strong>{metrics.naiveUnresolved}</strong>
+              <span>wrong with a naive &ldquo;biggest nearby&rdquo; heuristic</span>
+            </div>
+            <div className="landing-proof-stat good">
+              <strong>{metrics.deicticUnresolved}</strong>
+              <span>unresolved with Deictic ({metrics.correctlyResolved}/{metrics.totalDeicticReferences} correct)</span>
+            </div>
+          </div>
         </section>
         <section className="landing-lab-callout" aria-label="Explore the extension lab"><div><div className="eyebrow">For builders / bounded extensions</div><h2 className="display">Ready to test another domain?</h2><p>The extension lab adds energy-transfer fixtures, object targets, and a browser-local custom-video sandbox with explicit diagnostics.</p></div><Link className="button button-secondary" href="/lab">Open extension lab <ArrowIcon /></Link></section>
       </main>

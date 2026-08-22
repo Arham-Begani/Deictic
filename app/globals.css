@@ -2699,6 +2699,90 @@ button.target-box.is-selected .target-box-label {
   }
 }
 
+/* Landing proof band */
+.landing-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 40px;
+  align-items: center;
+  padding: 40px;
+  margin-top: 28px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.landing-proof-head h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(21px, 2.5vw, 30px);
+  letter-spacing: -0.04em;
+}
+
+.landing-proof-head p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.landing-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.landing-proof-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.landing-proof-stat strong {
+  font-family: "Space Grotesk", Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.landing-proof-stat span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.landing-proof-stat.warn {
+  background: var(--orange-soft);
+  border-color: #f3c8aa;
+}
+
+.landing-proof-stat.warn strong {
+  color: #b1571f;
+}
+
+.landing-proof-stat.good {
+  background: var(--teal-soft);
+  border-color: #a8dcd0;
+}
+
+.landing-proof-stat.good strong {
+  color: var(--green);
+}
+
+@media (max-width: 900px) {
+  .landing-proof {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 26px;
+  }
+}
+
 /* Fixed logical coordinate space for the board, scaled to its container.
    Keeps every target's percentage geometry identical at any viewport width. */
 .stage-scale {

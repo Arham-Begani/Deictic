@@ -27,9 +27,18 @@ Dataset: self-collected/synthetic demo fixture created for this project.
 
 ## Coding-assistant disclosure
 
-`Codex - implementation assistance, debugging, test authoring, and refactoring.`
+- `Codex (GPT-5-based coding assistant) - initial implementation, debugging, test authoring, and refactoring.`
+- `Claude Code (Claude Opus 5) - rebuilt reference resolution around competing candidates, added the cross-modal lexicon, DOM-measured target geometry, the naive baseline, and the Remotion demo video.`
 
-Only the tool listed above was used in this workspace.
+Only the tools listed above were used in this workspace.
+
+## Demo video
+
+The video in `demo-video/` is rendered with [Remotion](https://remotion.dev) from
+screenshots of the running application, captured via Puppeteer. No stock footage,
+third-party media, or generative video/audio model was used. All figures spoken or
+shown in the video are computed at render time by the project's own proof engine
+(`calculateProofMetrics`), not transcribed by hand.
 
 ## Final disclosure rule
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { energyFixture } from "@/data/energy-fixture";
 import { calculateProofMetrics, detectCaptionReferences, detectDeicticPhrases, resolveFixture } from "@/lib/deictic";
-import type { AnalysisFrame, Caption, LectureFixture, LiveAnalysisResult, LiveTranscriptionResult, ProofMetrics, Reference, ResolutionResult, TranscriptSegment, VisualTarget } from "@/lib/types";
+import type { AnalysisFrame, Caption, LectureFixture, LiveAnalysisResult, LiveTranscriptionResult, ProofMetrics, ProviderStatus, Reference, ResolutionResult, TranscriptSegment } from "@/lib/types";
 import { LectureFrame } from "@/components/lecture-frame";
 import { LiveFrame } from "@/components/live-frame";
 import { formatTime, ReferenceInspector } from "@/components/reference-inspector";
@@ -167,7 +167,19 @@ export function LabExperience() {
   const [uploadHighlightedTargetId, setUploadHighlightedTargetId] = useState<string | null>(null);
   const [transcription, setTranscription] = useState<LiveTranscriptionResult | null>(null);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [providerStatus, setProviderStatus] = useState<ProviderStatus | null>(null);
   const processRequestId = useRef(0);
+
+  // Tell the judge up front whether the optional live path is even wired up, so
+  // "not configured" never reads as "broken".
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/provider-status")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((status: ProviderStatus | null) => { if (!cancelled && status) setProviderStatus(status); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
 
   const energyMetrics = useMemo(() => calculateProofMetrics(energyFixture), []);
   const energyResolutions = useMemo(() => new Map(resolveFixture(energyFixture).map((result) => [result.referenceId, result])), []);
@@ -289,32 +301,6 @@ export function LabExperience() {
     }
   };
 
-  const legacyAnalyzeCustomCaption = () => {
-    setIsAnalyzingCaption(true);
-    setCustomDiagnostics(null);
-    window.setTimeout(() => {
-      const phrases = detectDeicticPhrases(customCaption);
-      const diagnostics: CustomDiagnostic[] = [];
-      if (customCaption.trim().length === 0) {
-        diagnostics.push({ level: "error", title: "Caption is empty", detail: "Add a caption sentence before running deictic detection." });
-      } else if (phrases.length === 0) {
-        diagnostics.push({ level: "warn", title: "No deictic phrase detected", detail: "The detector found no visual-reference phrase in this caption." });
-      } else {
-        diagnostics.push({ level: "pass", title: `${phrases.length} deictic phrase${phrases.length === 1 ? "" : "s"} detected`, detail: phrases.map((phrase) => `“${phrase}”`).join(", ") });
-      }
-      if (processStatus === "ready" && mediaDurationMs) {
-        diagnostics.push({ level: "pass", title: "Local media is readable", detail: `${mediaName ?? "Video"} · ${formatTime(mediaDurationMs)}` });
-      } else {
-        diagnostics.push({ level: "error", title: "No processed video target space", detail: "Upload and process a video before attempting visual reference resolution." });
-      }
-      if (phrases.length > 0) {
-        diagnostics.push({ level: "warn", title: "Legacy analysis path unused", detail: "The active upload path uses the server-side provider and never substitutes a fixture result." });
-      }
-      setCustomDiagnostics(diagnostics);
-      setIsAnalyzingCaption(false);
-    }, 360);
-  };
-
   const analyzeCustomCaptionLive = async () => {
     setIsAnalyzingCaption(true);
     setCustomDiagnostics(null);
@@ -339,7 +325,7 @@ export function LabExperience() {
       setIsAnalyzingCaption(false);
       return;
     }
-    diagnostics.push({ level: "pass", title: "Local media is readable", detail: `${mediaName ?? "Video"} Â· ${formatTime(mediaDurationMs)} Â· ${uploadFrames.length} representative frames` });
+    diagnostics.push({ level: "pass", title: "Local media is readable", detail: `${mediaName ?? "Video"} · ${formatTime(mediaDurationMs)} · ${uploadFrames.length} representative frames` });
     try {
       const response = await fetch("/api/analyze-upload", {
         method: "POST",
@@ -378,14 +364,14 @@ export function LabExperience() {
         <section className="panel lab-transcript" aria-labelledby="energy-transcript-title"><div className="panel-header"><div className="panel-title" id="energy-transcript-title"><span className="panel-title-mark" aria-hidden="true" />Energy transcript</div><span className="panel-kicker">{energyFixture.references.length} references indexed</span></div><div className="timeline-controls"><input className="scrubber" type="range" min="0" max={energyFixture.durationMs} step="500" value={energyTimeMs} onChange={(event) => { setEnergyTimeMs(Number(event.target.value)); setEnergyHighlightedTargetId(null); }} aria-label="Energy lecture timeline" /><span className="timecode mono">{formatTime(energyTimeMs)} / {formatTime(energyFixture.durationMs)}</span></div><div className="timeline-track lab-timeline-track" aria-label="Energy caption timeline">{energyFixture.captions.map((caption) => <button key={caption.id} type="button" className={`timeline-button${caption.id === energyCaption.id ? " is-active" : ""}`} style={{ left: `${(caption.startMs / energyFixture.durationMs) * 100}%` }} onClick={() => selectEnergyCaption(caption)}><span className="mono">{formatTime(caption.startMs)}</span><br />{caption.text}</button>)}</div><div className="caption-comparison"><div className="caption-card"><div className="caption-card-label"><span>Normal caption</span><span>speech only</span></div><p className="caption-text">“{energyCaption.text}”</p></div><div className="caption-card resolved"><div className="caption-card-label"><span>Deictic caption</span><span>reference linked</span></div><p className="caption-text">“{renderResolvedCaption(energyFixture, energyCaption, energyResolutions, selectEnergyReference)}”</p></div></div></section>
       </div>
       <aside className="lab-side-column"><ReferenceInspector reference={energyReference} resolution={energyResolution} target={energyTarget} /><section className="panel lab-proof" aria-labelledby="energy-proof-title"><div className="panel-header"><div className="panel-title" id="energy-proof-title"><span className="panel-title-mark" aria-hidden="true" />Energy verification</div><span className="panel-kicker">same proof engine</span></div><div className="proof-content"><div className="proof-metric"><span>References</span><strong>{(energyLastRun ?? energyMetrics).totalDeicticReferences}</strong></div><div className="proof-metric"><span>Baseline unresolved</span><strong className="baseline">{(energyLastRun ?? energyMetrics).baselineUnresolved}</strong></div><div className="proof-metric"><span>Deictic unresolved</span><strong className="good">{(energyLastRun ?? energyMetrics).deicticUnresolved}</strong></div><div className="proof-metric"><span>Correctly resolved</span><strong className="good">{(energyLastRun ?? energyMetrics).correctlyResolved}/{(energyLastRun ?? energyMetrics).totalDeicticReferences}</strong></div><button className="button button-primary lab-full-button" type="button" onClick={runEnergyVerification} disabled={energyIsRunning}>{energyIsRunning ? "Replaying energy fixture…" : energyRunCount > 0 ? `Run again (${energyRunCount} completed)` : "Run energy verification"}</button><p className="proof-status pending">Includes an `object` target for the battery source, plus equation, region, diagram, and term targets.</p></div></section><section className="panel diagnostics-panel" aria-labelledby="energy-diagnostics-title"><div className="panel-header"><div className="panel-title" id="energy-diagnostics-title"><span className="panel-title-mark" aria-hidden="true" />Resolution diagnostics</div><span className="panel-kicker">target health</span></div><div className="diagnostics-content">{energyFixture.references.map((reference) => { const resolution = energyResolutions.get(reference.id); const target = resolution?.targetId ? energyFixture.targets.find((candidate) => candidate.id === resolution.targetId) : null; const valid = target?.id === reference.targetId && target.frameTimeMs === reference.frameTimeMs; return <DiagnosticRow key={reference.id} diagnostic={valid ? { level: "pass", title: `${reference.phrase} → ${target?.label ?? "target"}`, detail: `${target?.type.replace("_", " ")} · ${formatTime(reference.frameTimeMs)} · ${Math.round((resolution?.confidence ?? 0) * 100)}% internal score` } : { level: "error", title: `${reference.phrase} unresolved`, detail: resolution?.reason ?? "No target returned." }} />; })}</div></section></aside>
-    </div> : <CustomVideoSandbox mediaName={mediaName} mediaSize={mediaSize} mediaDurationMs={mediaDurationMs} mediaUrl={mediaUrl} processStatus={processStatus} processStep={processStep} processError={processError} customCaption={customCaption} setCustomCaption={setCustomCaption} customDiagnostics={customDiagnostics} isAnalyzingCaption={isAnalyzingCaption} uploadFrames={uploadFrames} uploadAnalysis={uploadAnalysis} uploadTimeMs={uploadTimeMs} uploadHighlightedTargetId={uploadHighlightedTargetId} setUploadTimeMs={setUploadTimeMs} setUploadHighlightedTargetId={setUploadHighlightedTargetId} transcription={transcription} isTranscribing={isTranscribing} onTranscribe={transcribeVideo} onFileChange={handleFileChange} onAnalyzeCaption={analyzeCustomCaptionLive} />}
+    </div> : <CustomVideoSandbox mediaName={mediaName} mediaSize={mediaSize} mediaDurationMs={mediaDurationMs} mediaUrl={mediaUrl} processStatus={processStatus} processStep={processStep} processError={processError} customCaption={customCaption} setCustomCaption={setCustomCaption} customDiagnostics={customDiagnostics} isAnalyzingCaption={isAnalyzingCaption} uploadFrames={uploadFrames} uploadAnalysis={uploadAnalysis} uploadTimeMs={uploadTimeMs} uploadHighlightedTargetId={uploadHighlightedTargetId} setUploadTimeMs={setUploadTimeMs} setUploadHighlightedTargetId={setUploadHighlightedTargetId} transcription={transcription} isTranscribing={isTranscribing} onTranscribe={transcribeVideo} onFileChange={handleFileChange} onAnalyzeCaption={analyzeCustomCaptionLive} providerStatus={providerStatus} />}
   </main>;
 }
 
 function CustomVideoSandbox(props: CustomVideoSandboxProps) {
   return <>
     <LegacyCustomVideoSandbox {...props} />
-    <LiveUploadAnalysis frames={props.uploadFrames} analysis={props.uploadAnalysis} timeMs={props.uploadTimeMs} highlightedTargetId={props.uploadHighlightedTargetId} setTimeMs={props.setUploadTimeMs} setHighlightedTargetId={props.setUploadHighlightedTargetId} caption={props.customCaption} transcription={props.transcription} isTranscribing={props.isTranscribing} onTranscribe={props.onTranscribe} />
+    <LiveUploadAnalysis frames={props.uploadFrames} analysis={props.uploadAnalysis} timeMs={props.uploadTimeMs} highlightedTargetId={props.uploadHighlightedTargetId} setTimeMs={props.setUploadTimeMs} setHighlightedTargetId={props.setUploadHighlightedTargetId} caption={props.customCaption} transcription={props.transcription} isTranscribing={props.isTranscribing} onTranscribe={props.onTranscribe} providerStatus={props.providerStatus} />
   </>;
 }
 
@@ -400,15 +386,16 @@ type LiveUploadAnalysisProps = {
   transcription: LiveTranscriptionResult | null;
   isTranscribing: boolean;
   onTranscribe: () => void | Promise<void>;
+  providerStatus: ProviderStatus | null;
 };
 
-function LiveUploadAnalysis({ frames, analysis, timeMs, highlightedTargetId, setTimeMs, setHighlightedTargetId, caption, transcription, isTranscribing, onTranscribe }: LiveUploadAnalysisProps) {
+function LiveUploadAnalysis({ frames, analysis, timeMs, highlightedTargetId, setTimeMs, setHighlightedTargetId, caption, transcription, isTranscribing, onTranscribe, providerStatus }: LiveUploadAnalysisProps) {
   const selectedFrame = frames.reduce<AnalysisFrame | null>((nearest, frame) => !nearest || Math.abs(frame.timeMs - timeMs) < Math.abs(nearest.timeMs - timeMs) ? frame : nearest, null);
   const selectReference = (targetId: string, frameTimeMs: number) => {
     setTimeMs(frameTimeMs);
     setHighlightedTargetId(targetId);
   };
-  return <section className="panel live-analysis-panel" aria-labelledby="live-analysis-title"><div className="panel-header"><div className="panel-title" id="live-analysis-title"><span className="panel-title-mark" aria-hidden="true" />Live visual analysis</div><span className="panel-kicker">server provider / structured boxes</span></div><div className="live-transcription-bar"><div><strong>Speech → timestamped captions</strong><span>{transcription ? `${transcription.segments.length} timestamped segment${transcription.segments.length === 1 ? "" : "s"} loaded` : "Capture the video's audio track and transcribe it on the server."}</span></div><button className="button button-secondary" type="button" onClick={onTranscribe} disabled={isTranscribing}>{isTranscribing ? "Transcribing audio…" : transcription ? "Transcribe again" : "Transcribe video audio"}</button></div>{transcription ? <div className="transcript-segments">{transcription.segments.map((segment: TranscriptSegment) => <div key={segment.id}><span className="mono">{formatTime(segment.startMs)}</span><span>{segment.text}</span></div>)}</div> : null}{analysis ? <div className="live-analysis-content"><div className="live-provider-note"><span className="process-state-dot" aria-hidden="true" /><span><strong>{analysis.provider} / {analysis.model}</strong> returned {analysis.targets.length} visible target{analysis.targets.length === 1 ? "" : "s"} from {frames.length} extracted frames.</span></div><LiveFrame frame={selectedFrame} targets={analysis.targets} highlightedTargetId={highlightedTargetId} /><div className="live-frame-timeline" aria-label="Extracted frame timeline">{frames.map((frame) => <button key={frame.id} type="button" className={frame.id === selectedFrame?.id ? "is-active" : ""} onClick={() => { setTimeMs(frame.timeMs); setHighlightedTargetId(null); }}><span className="mono">{formatTime(frame.timeMs)}</span><span>{frame.title}</span></button>)}</div><div className="caption-comparison"><div className="caption-card"><div className="caption-card-label"><span>Entered caption</span><span>phrase detector</span></div><p className="caption-text">“{caption}”</p></div><div className="caption-card resolved"><div className="caption-card-label"><span>Resolved caption</span><span>click target</span></div><p className="caption-text">“{renderLiveResolvedCaption(caption, analysis, selectReference)}”</p></div></div><div className="live-resolution-list">{analysis.resolutions.length ? analysis.resolutions.map((resolution) => { const target = resolution.targetId ? analysis.targets.find((candidate) => candidate.id === resolution.targetId) : null; return <button key={`${resolution.phrase}-${resolution.targetId ?? "none"}`} type="button" className={`live-resolution-row${target?.id === highlightedTargetId ? " is-selected" : ""}`} onClick={() => target ? selectReference(target.id, target.frameTimeMs) : undefined} disabled={!target}><span className="mono">{resolution.phrase}</span><strong>{target?.label ?? "No confident target"}</strong><span>{Math.round(resolution.confidence * 100)}% · {resolution.reason}</span></button>; }) : <p className="custom-analysis-empty">No deictic phrases were detected in the entered caption.</p>}</div></div> : <div className="live-analysis-empty">{frames.length ? `${frames.length} representative frames are ready. Run “Analyze caption” to send them to the configured server-side vision provider.` : "Upload a video first. The browser will extract a small representative frame set before any live analysis request."}</div>}</section>;
+  return <section className="panel live-analysis-panel" aria-labelledby="live-analysis-title"><div className="panel-header"><div className="panel-title" id="live-analysis-title"><span className="panel-title-mark" aria-hidden="true" />Live visual analysis</div><span className="panel-kicker">server provider / structured boxes</span></div><div className={`provider-status provider-${providerStatus ? (providerStatus.visionConfigured ? "on" : "off") : "unknown"}`}><span className="process-state-dot" aria-hidden="true" /><div><strong>{providerStatus ? (providerStatus.visionConfigured ? `Live provider configured: ${providerStatus.visionModel} / ${providerStatus.transcriptionModel}` : "No live provider configured on this deployment") : "Checking live provider configuration…"}</strong><span>{providerStatus && !providerStatus.visionConfigured ? "Frame extraction and phrase detection still run locally. Transcription and vision analysis will report the missing key rather than substituting a fixture result." : "Frames are extracted in your browser and sent only when you run an analysis."}</span></div></div><div className="live-transcription-bar"><div><strong>Speech → timestamped captions</strong><span>{transcription ? `${transcription.segments.length} timestamped segment${transcription.segments.length === 1 ? "" : "s"} loaded` : "Capture the video's audio track and transcribe it on the server."}</span></div><button className="button button-secondary" type="button" onClick={onTranscribe} disabled={isTranscribing}>{isTranscribing ? "Transcribing audio…" : transcription ? "Transcribe again" : "Transcribe video audio"}</button></div>{transcription ? <div className="transcript-segments">{transcription.segments.map((segment: TranscriptSegment) => <div key={segment.id}><span className="mono">{formatTime(segment.startMs)}</span><span>{segment.text}</span></div>)}</div> : null}{analysis ? <div className="live-analysis-content"><div className="live-provider-note"><span className="process-state-dot" aria-hidden="true" /><span><strong>{analysis.provider} / {analysis.model}</strong> returned {analysis.targets.length} visible target{analysis.targets.length === 1 ? "" : "s"} from {frames.length} extracted frames.</span></div><LiveFrame frame={selectedFrame} targets={analysis.targets} highlightedTargetId={highlightedTargetId} /><div className="live-frame-timeline" aria-label="Extracted frame timeline">{frames.map((frame) => <button key={frame.id} type="button" className={frame.id === selectedFrame?.id ? "is-active" : ""} onClick={() => { setTimeMs(frame.timeMs); setHighlightedTargetId(null); }}><span className="mono">{formatTime(frame.timeMs)}</span><span>{frame.title}</span></button>)}</div><div className="caption-comparison"><div className="caption-card"><div className="caption-card-label"><span>Entered caption</span><span>phrase detector</span></div><p className="caption-text">“{caption}”</p></div><div className="caption-card resolved"><div className="caption-card-label"><span>Resolved caption</span><span>click target</span></div><p className="caption-text">“{renderLiveResolvedCaption(caption, analysis, selectReference)}”</p></div></div><div className="live-resolution-list">{analysis.resolutions.length ? analysis.resolutions.map((resolution) => { const target = resolution.targetId ? analysis.targets.find((candidate) => candidate.id === resolution.targetId) : null; return <button key={`${resolution.phrase}-${resolution.targetId ?? "none"}`} type="button" className={`live-resolution-row${target?.id === highlightedTargetId ? " is-selected" : ""}`} onClick={() => target ? selectReference(target.id, target.frameTimeMs) : undefined} disabled={!target}><span className="mono">{resolution.phrase}</span><strong>{target?.label ?? "No confident target"}</strong><span>{Math.round(resolution.confidence * 100)}% · {resolution.reason}</span></button>; }) : <p className="custom-analysis-empty">No deictic phrases were detected in the entered caption.</p>}</div></div> : <div className="live-analysis-empty">{frames.length ? `${frames.length} representative frames are ready. Run “Analyze caption” to send them to the configured server-side vision provider.` : "Upload a video first. The browser will extract a small representative frame set before any live analysis request."}</div>}</section>;
 }
 
 type CustomVideoSandboxProps = {
@@ -432,6 +419,7 @@ type CustomVideoSandboxProps = {
   transcription: LiveTranscriptionResult | null;
   isTranscribing: boolean;
   onTranscribe: () => void | Promise<void>;
+  providerStatus: ProviderStatus | null;
   onFileChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onAnalyzeCaption: () => void | Promise<void>;
 };

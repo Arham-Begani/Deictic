@@ -1,0 +1,237 @@
+{
+  "beats": [
+    {
+      "beat": "01-problem",
+      "pageSize": {
+        "width": 1280,
+        "height": 2294
+      },
+      "shots": [
+        {
+          "image": "shots/01-problem-01.jpg",
+          "rect": {
+            "x": -4.456249999999997,
+            "y": 357.1034375,
+            "width": 885.85,
+            "height": 498.2775
+          },
+          "durationInFrames": 140
+        },
+        {
+          "image": "shots/01-problem-01.jpg",
+          "rect": {
+            "x": 6.408750000000005,
+            "y": 1105.2475,
+            "width": 398.77625,
+            "height": 138.88
+          },
+          "durationInFrames": 160
+        }
+      ]
+    },
+    {
+      "beat": "02-resolve",
+      "pageSize": {
+        "width": 1280,
+        "height": 2294
+      },
+      "shots": [
+        {
+          "image": "shots/02-resolve-01.jpg",
+          "rect": {
+            "x": -16.346875000000004,
+            "y": 1112.0875,
+            "width": 909.63125,
+            "height": 145.2
+          },
+          "durationInFrames": 110
+        },
+        {
+          "image": "shots/02-resolve-02.jpg",
+          "rect": {
+            "x": 333.2609375,
+            "y": 1107.4875,
+            "width": 543.99375,
+            "height": 134.4
+          },
+          "durationInFrames": 110
+        },
+        {
+          "image": "shots/02-resolve-02.jpg",
+          "rect": {
+            "x": 3.453125,
+            "y": 361.55234375,
+            "width": 870.03125,
+            "height": 489.3796875
+          },
+          "durationInFrames": 140
+        }
+      ]
+    },
+    {
+      "beat": "03-inspect",
+      "pageSize": {
+        "width": 1280,
+        "height": 2294
+      },
+      "shots": [
+        {
+          "image": "shots/03-inspect-01.jpg",
+          "rect": {
+            "x": 871.3546875,
+            "y": 596.896875,
+            "width": 384.2125,
+            "height": 296.8
+          },
+          "durationInFrames": 150
+        },
+        {
+          "image": "shots/03-inspect-02.jpg",
+          "rect": {
+            "x": 871.3546875,
+            "y": 596.896875,
+            "width": 384.2125,
+            "height": 296.8
+          },
+          "durationInFrames": 110
+        },
+        {
+          "image": "shots/03-inspect-02.jpg",
+          "rect": {
+            "x": 3.453125,
+            "y": 361.55234375,
+            "width": 870.03125,
+            "height": 489.3796875
+          },
+          "durationInFrames": 130
+        }
+      ]
+    },
+    {
+      "beat": "04-second-example",
+      "pageSize": {
+        "width": 1280,
+        "height": 2294
+      },
+      "shots": [
+        {
+          "image": "shots/04-second-example-01.jpg",
+          "rect": {
+            "x": -16.346875000000004,
+            "y": 1112.0875,
+            "width": 909.63125,
+            "height": 145.2
+          },
+          "durationInFrames": 130
+        },
+        {
+          "image": "shots/04-second-example-01.jpg",
+          "rect": {
+            "x": 3.453125,
+            "y": 361.55234375,
+            "width": 870.03125,
+            "height": 489.3796875
+          },
+          "durationInFrames": 130
+        },
+        {
+          "image": "shots/04-second-example-01.jpg",
+          "rect": {
+            "x": 871.3546875,
+            "y": 596.896875,
+            "width": 384.2125,
+            "height": 296.8
+          },
+          "durationInFrames": 140
+        }
+      ]
+    },
+    {
+      "beat": "05-proof",
+      "pageSize": {
+        "width": 960,
+        "height": 2633
+      },
+      "shots": [
+        {
+          "image": "shots/05-proof-01.jpg",
+          "rect": {
+            "x": 476.65,
+            "y": 1406.2315625,
+            "width": 471.7,
+            "height": 707.318125
+          },
+          "durationInFrames": 120
+        },
+        {
+          "image": "shots/05-proof-02.jpg",
+          "rect": {
+            "x": 476.65,
+            "y": 1403.8015625,
+            "width": 471.7,
+            "height": 793.178125
+          },
+          "durationInFrames": 150
+        }
+      ]
+    },
+    {
+      "beat": "06-adversarial",
+      "pageSize": {
+        "width": 960,
+        "height": 2589
+      },
+      "shots": [
+        {
+          "image": "shots/06-adversarial-01.jpg",
+          "rect": {
+            "x": -33.3,
+            "y": 2211.46125,
+            "width": 1026.6,
+            "height": 145.14
+          },
+          "durationInFrames": 130
+        },
+        {
+          "image": "shots/06-adversarial-02.jpg",
+          "rect": {
+            "x": -2.3000000000000007,
+            "y": 2159.96671875,
+            "width": 964.6,
+            "height": 302.6134375
+          },
+          "durationInFrames": 150
+        }
+      ]
+    },
+    {
+      "beat": "07-lab",
+      "pageSize": {
+        "width": 1280,
+        "height": 2442
+      },
+      "shots": [
+        {
+          "image": "shots/07-lab-01.jpg",
+          "rect": {
+            "x": 4.340624999999996,
+            "y": 466.6609375,
+            "width": 850.50625,
+            "height": 478.396875
+          },
+          "durationInFrames": 130
+        },
+        {
+          "image": "shots/07-lab-01.jpg",
+          "rect": {
+            "x": 852.5396875,
+            "y": 685.90625,
+            "width": 404.0925,
+            "height": 588
+          },
+          "durationInFrames": 140
+        }
+      ]
+    }
+  ]
+}

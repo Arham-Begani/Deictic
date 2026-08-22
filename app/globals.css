@@ -2461,6 +2461,223 @@ button.target-box:hover {
   border-color: rgba(239, 138, 85, 0.85);
 }
 
+/* ------------------------------------------------------------------
+   Candidate ranking
+   The inspector shows what the resolver rejected, not just what it chose.
+   ------------------------------------------------------------------ */
+
+.candidate-table {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.candidate-table-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: var(--teal-soft);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.candidate-table-title span {
+  color: var(--ink-soft);
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.candidate-row {
+  display: grid;
+  grid-template-columns: 18px 1fr 46px 38px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--white);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  transition: background 140ms ease;
+}
+
+.candidate-row:last-of-type {
+  border-bottom: 0;
+}
+
+.candidate-row:hover {
+  background: var(--paper);
+}
+
+.candidate-row.is-chosen {
+  background: var(--orange-soft);
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+
+.candidate-rank {
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.candidate-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.candidate-label small {
+  color: var(--ink-soft);
+  font-family: "DM Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.candidate-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+}
+
+.candidate-bar {
+  width: 6px;
+  min-height: 2px;
+  background: var(--line-strong);
+  border-radius: 1px;
+  opacity: 0.45;
+  transition: height 260ms ease;
+}
+
+.candidate-bar.is-on {
+  opacity: 1;
+}
+
+.bar-temporal { background: #7fb8ad; }
+.bar-phraseType { background: var(--teal); }
+.bar-lexical { background: var(--orange); }
+.bar-spatial { background: #b98ad4; }
+.bar-prominence { background: #b6c6c0; }
+
+.candidate-score {
+  font-size: 12px;
+  text-align: right;
+}
+
+.candidate-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-family: "DM Mono", monospace;
+  font-size: 9.5px;
+}
+
+.candidate-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.candidate-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+.inspector-note.quiet {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.proof-divider {
+  height: 1px;
+  margin: 6px 0;
+  background: var(--line);
+}
+
+.geometry-check {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--teal-soft);
+  border-radius: 9px;
+}
+
+.geometry-check-title {
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.geometry-check p {
+  margin: 0;
+  color: var(--teal-deep);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.adversarial-detail {
+  display: block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  opacity: 0.82;
+}
+
+.provider-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.provider-status div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.provider-status strong {
+  font-size: 12.5px;
+}
+
+.provider-status span:not(.process-state-dot) {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.provider-status.provider-on {
+  background: var(--teal-soft);
+  border-color: #a8dcd0;
+}
+
+.provider-status.provider-off {
+  background: var(--orange-soft);
+  border-color: #f3c8aa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candidate-bar,
+  .candidate-row {
+    transition: none;
+  }
+}
+
 /* With several overlapping candidates per frame, per-box labels collide.
    Show the label only for the chosen target and on hover/focus. */
 button.target-box .target-box-label {

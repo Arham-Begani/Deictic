@@ -22,11 +22,27 @@
 - [x] Publish the public demo at `https://deictic.vercel.app`.
 - [ ] Publish the public GitHub repository (requires a GitHub remote/credential).
 - [x] Test production build.
-- [ ] Test fresh-browser access (browser unavailable in this workspace).
+- [x] Test in a fresh browser (headless Chrome, `/`, `/demo`, `/lab`, at 760-1920px).
 - [x] Add README.
 - [x] Add AI/model disclosure.
 - [x] Add dataset disclosure.
 - [x] Add one-pager content.
+
+## Make the proof mean something
+
+The first version had exactly one visual target per frame, so the resolver never
+chose between anything and `10/10` was guaranteed by the data.
+
+- [x] Give every frame several plausible targets (36 candidates over 10 references).
+- [x] Add a cross-modal lexicon so spoken words can match board glyphs.
+- [x] Rewrite resolution around five independent, separately-scored signals.
+- [x] Show the ranked candidate list, including rejected candidates, in the UI.
+- [x] Base confidence on the margin to the runner-up, not the raw score.
+- [x] Add a naive "biggest nearby" baseline that runs on the same data (7/10 wrong).
+- [x] Re-resolve from scratch in the adversarial case and report what it now picks.
+- [x] Measure target geometry from the live DOM instead of drawing annotations.
+- [x] Generate the ground-truth geometry from the rendered frames (`npm run measure`).
+- [x] Make target geometry width-invariant and assert it (`npm run check:geometry`).
 
 ## P1 - Included where practical
 
@@ -39,18 +55,26 @@
 - [x] Add keyboard navigation.
 - [x] Add accessible focus states.
 - [x] Add reduced-motion support.
+- [x] Fix dark-on-dark text in the adversarial comparison and the video's closing card.
 
 ## P2 - Built
 
 - [x] Upload a custom short video locally with type/size validation and preview.
-- [x] Process custom video metadata and extract five representative frames asynchronously in the browser.
-- [x] Add a server-only structured vision-provider route for live frame target extraction and phrase-to-target resolution.
+- [x] Extract five representative frames in the browser.
+- [x] Server-only structured vision-provider route for live frame target extraction.
 - [x] Capture local video audio and add server-only timestamped transcription.
-- [x] Add a second STEM domain (energy transfer).
-- [x] Add a second visual-target type (`object`, used for the battery source).
+- [x] Add a second STEM domain (energy transfer) with the same competing-target rule.
+- [x] Add a second visual-target type (`object`).
+- [x] Add `/api/provider-status` so the lab distinguishes "not configured" from "broken".
 - [x] Add richer error diagnostics for uploads and seeded resolutions.
 
-Custom uploads support real live audio transcription and visual analysis when `OPENAI_API_KEY` is configured on the server. The user can review timestamped transcript segments before running frame analysis; no fixture result is substituted when the provider is unavailable.
+## Demo video
+
+- [x] Capture the running app driving itself through the demo script.
+- [x] Measure camera targets from the real layout at capture time.
+- [x] Render captions, section markers, transitions, and a closing card in Remotion.
+- [x] Compute every figure in the video from the app's own proof engine.
+- [x] Render `demo-video/deictic-demo.mp4` (85s, 1920x1080, 30fps).
 
 ## Explicitly do not build
 

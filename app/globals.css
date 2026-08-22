@@ -1307,13 +1307,15 @@ a {
 .adversarial-slide {
   position: relative;
   display: grid;
-  height: 70px;
+  height: 78px;
   place-items: center;
-  color: var(--ink);
+  /* Was var(--ink): dark text on a dark board, effectively invisible. */
+  color: #f2f3e8;
   background: #183235;
   border-radius: 5px;
   font-family: "Space Grotesk", Arial, sans-serif;
-  font-size: 13px;
+  font-size: 22px;
+  letter-spacing: -0.04em;
 }
 
 .adversarial-slide::after {
@@ -1326,7 +1328,7 @@ a {
 }
 
 .adversarial-frame.changed .adversarial-slide::after {
-  top: 44px;
+  top: 48px;
   left: 22px;
   border-color: var(--orange);
 }

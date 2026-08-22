@@ -1,0 +1,9 @@
+/* This project is styled with inline styles; Tailwind's preflight is not used.
+   Its `img { max-width: 100% }` rule silently capped the camera image and
+   disabled every crop, so it is deliberately not imported. */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}

@@ -294,10 +294,14 @@ export class OpenAIVisionLanguageProvider implements VisionLanguageProvider {
       .filter(({ target }) => target.frameIndex >= 0 && target.frameIndex < input.frames.length)
       .map(({ target, modelIndex }) => {
         const frame = input.frames[target.frameIndex];
+        const label = target.label.trim().slice(0, 160) || "Unlabeled visual target";
         const normalizedTarget = {
           id: `live-target-${target.frameIndex}-${modelIndex + 1}`,
           type: target.type,
-          label: target.label.trim().slice(0, 160) || "Unlabeled visual target",
+          label,
+          // The model reports what it read off the frame; that text is the
+          // surface form for any downstream cross-modal matching.
+          surfaceText: label,
           frameId: frame.id,
           frameTimeMs: frame.timeMs,
           bbox: normalizeBbox(target.bbox),

@@ -7,3 +7,12 @@ npm-debug.log*
 .DS_Store
 
 .vercel
+
+# Remotion
+demo/node_modules/
+demo/out/
+
+# The 1080p master is 38 MB and renders from source in ~1 minute:
+#   cd demo && npx remotion render DeicticDemo ../demo-video/deictic-demo.mp4 --codec=h264 --crf=18
+# The 720p version is committed so the video is viewable straight from the repo.
+demo-video/deictic-demo.mp4

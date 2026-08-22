@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "measure": "node scripts/measure.mjs",
+    "probe": "vite-node scripts/probe.mjs",
     "check:geometry": "node scripts/check-geometry.mjs"
   },
   "dependencies": {

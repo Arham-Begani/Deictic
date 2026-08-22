@@ -1,86 +1,83 @@
 # Deictic Demo Script
 
-## Total target
+The rendered video lives at `demo-video/deictic-demo.mp4` (85s, 1920x1080, 30fps).
+It is produced by the Remotion project in `demo/` from real captures of the running
+app — see [`demo/README.md`](./demo/README.md).
 
-90 seconds.
+## 0:00-0:06 — opening card
 
-## 0–10 seconds — problem
+> Captions tell you what was said.
+> They don't tell you what *this* means.
 
-Show a STEM lecture frame.
+## 0:06-0:16 — 01 / The barrier
 
-Caption:
+The seeded lecture frame, then the plain caption.
 
-> “Now this becomes negative.”
+> A lecturer says: "Now this becomes negative."
+> A hearing learner sees what the lecturer points at.
+> A caption-only learner receives only the word.
 
-Pause.
+## 0:16-0:28 — 02 / Resolution
 
-Show the ambiguity:
-`THIS → ???`
+The caption is rewritten; clicking the reference highlights the exact term.
 
-Say/show:
+> Deictic rewrites the caption with the actual referent.
+> `THIS -> -v0`
+> Click it, and the exact term lights up on the board.
 
-> A hearing learner sees what the teacher is pointing at. A caption-only learner doesn't.
+## 0:28-0:41 — 03 / The reasoning
 
-## 10–30 seconds — Deictic
+The ranked candidate list, including the rejected candidates.
 
-Start Deictic.
+> It had four candidates to choose between.
+> The equation, both of its terms, and a chalk note.
+> Only -v0 carries the sign the caption said out loud.
 
-Caption becomes:
+## 0:41-0:54 — 04 / A different cue
 
-> “Now **−v₀** becomes negative.”
+A second reference resolved by a spatial constraint rather than a word match.
 
-A small chip appears:
+> "Now divide by this value below the line."
+> "Below the line" is a spatial constraint, not decoration.
+> It resolves to dt - the denominator, not the numerator.
 
-`THIS → velocity term`
+## 0:54-1:03 — 05 / The proof
 
-Click it.
+Verification replays and every number recalculates.
 
-The exact equation term highlights.
+> Every number is recalculated from the fixture, live.
+> Plain captions leave 10 unresolved. Deictic leaves 0.
 
-## 30–50 seconds — inspect
+## 1:03-1:12 — 06 / Anti-hardcode check
 
-Open reference inspector:
+The referenced term moves; the system re-resolves rather than replaying a cached answer.
 
-- Phrase: this
-- Target: −v₀
-- Type: equation_term
-- Timestamp: actual fixture timestamp
+> Now move the referenced term and re-run.
+> A cached answer would survive this. Re-resolving cannot.
 
-Move through two more examples:
-- “this equation”
-- “here”
+## 1:12-1:21 — 07 / Second domain
 
-Each resolves to a different target.
+The same resolver on an energy-transfer lecture.
 
-## 50–70 seconds — proof
+> Same resolver, a different subject.
+> Energy transfer: 51 candidates, 6/6 resolved.
 
-Open verification.
+## 1:21-1:25 — closing card
 
-Show actual measured:
-- total references
-- baseline unresolved
-- Deictic unresolved
-- correctly resolved
+The measured result, then the refusal:
 
-## 70–85 seconds — adversarial test
+```text
+Candidate targets weighed      36
+Unresolved - plain captions    10
+Wrong      - naive heuristic    7
+Unresolved - Deictic            0
+```
 
-Switch to adversarial fixture.
+> Deictic does not replace an interpreter, and does not claim to solve every
+> accessibility problem in STEM education.
 
-Move/remove the original target.
+## Rule
 
-Run verification.
-
-Show:
-
-`Previous target invalidated`
-
-This prevents the judge from concluding the system is simply hardcoded.
-
-## 85–90 seconds — refusal
-
-Final screen:
-
-> Deictic resolves visual references in STEM captions.
-> It does not replace an interpreter.
-
-End.
+Every figure spoken or shown in the video is computed by the same code the app
+runs (`calculateProofMetrics` over the real fixtures). If the fixture changes,
+the video's numbers change with it.

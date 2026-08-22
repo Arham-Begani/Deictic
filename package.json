@@ -10,7 +10,8 @@
     "test": "vitest run",
     "measure": "node scripts/measure.mjs",
     "probe": "vite-node scripts/probe.mjs",
-    "check:geometry": "node scripts/check-geometry.mjs"
+    "check:geometry": "node scripts/check-geometry.mjs",
+    "capture": "node scripts/capture.mjs"
   },
   "dependencies": {
     "next": "^16.3.2",

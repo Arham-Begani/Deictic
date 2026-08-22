@@ -553,7 +553,7 @@ a {
 .stage-eyebrow {
   color: #8fd4c8;
   font-family: "DM Mono", monospace;
-  font-size: clamp(7px, 0.9vw, 11px);
+  font-size: 13px;
   letter-spacing: 0.14em;
 }
 
@@ -571,7 +571,7 @@ a {
   z-index: 2;
   color: #f8faf2;
   font-family: "Space Grotesk", Arial, sans-serif;
-  font-size: clamp(13px, 2vw, 25px);
+  font-size: 30px;
   font-weight: 600;
   letter-spacing: -0.05em;
 }
@@ -586,7 +586,7 @@ a {
   position: absolute;
   color: #f2f3e8;
   font-family: "Space Grotesk", Arial, sans-serif;
-  font-size: clamp(30px, 5.5vw, 76px);
+  font-size: 76px;
   font-weight: 500;
   letter-spacing: -0.08em;
 }
@@ -639,7 +639,7 @@ a {
   position: absolute;
   color: #9bb9b2;
   font-family: "DM Mono", monospace;
-  font-size: clamp(8px, 1.1vw, 13px);
+  font-size: 15px;
   letter-spacing: 0.03em;
 }
 
@@ -722,7 +722,7 @@ a {
   content: "m";
   color: #c5e7df;
   font-family: "Space Grotesk", Arial, sans-serif;
-  font-size: clamp(14px, 2.2vw, 29px);
+  font-size: 29px;
   text-align: center;
 }
 
@@ -746,7 +746,7 @@ a {
   position: absolute;
   color: #ffbd8c;
   font-family: "DM Mono", monospace;
-  font-size: clamp(8px, 1.1vw, 13px);
+  font-size: 15px;
 }
 
 .force-label {
@@ -792,7 +792,7 @@ a {
   left: 51%;
   color: #f2f3e8;
   font-family: "Space Grotesk", Arial, sans-serif;
-  font-size: clamp(15px, 2.3vw, 30px);
+  font-size: 30px;
 }
 
 .net-arrow {
@@ -813,7 +813,7 @@ a {
   top: 64%;
   left: 25%;
   color: #9bb9b2;
-  font-size: clamp(9px, 1.2vw, 14px);
+  font-size: 16px;
 }
 
 .stage-footer {
@@ -826,7 +826,7 @@ a {
   justify-content: space-between;
   color: #789893;
   font-family: "DM Mono", monospace;
-  font-size: clamp(7px, 0.85vw, 10px);
+  font-size: 12px;
 }
 
 .target-box {
@@ -889,7 +889,7 @@ a {
   width: 100%;
   color: #89aaa3;
   font-family: "DM Mono", monospace;
-  font-size: clamp(8px, 1vw, 12px);
+  font-size: 14px;
   text-align: center;
 }
 
@@ -2164,4 +2164,329 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/* ------------------------------------------------------------------
+   Measurable visual targets
+   Every candidate a lecturer could point at is a real element carrying
+   data-target-id, so the overlay measures geometry instead of drawing it.
+   ------------------------------------------------------------------ */
+
+.board-content .tgt {
+  display: inline-block;
+}
+
+.formula .op {
+  display: inline-block;
+  margin: 0 0.16em;
+  color: #cfe0da;
+}
+
+.formula .tgt {
+  padding: 0 0.04em;
+}
+
+.formula .stacked {
+  position: relative;
+  text-align: center;
+}
+
+.formula .stacked small {
+  position: absolute;
+  bottom: -0.62em;
+  left: 50%;
+  color: #8fd4c8;
+  font-family: "DM Mono", monospace;
+  font-size: 0.24em;
+  letter-spacing: 0.08em;
+  transform: translateX(-50%);
+}
+
+.formula .lone-sign {
+  padding: 0 0.1em;
+  color: var(--orange);
+}
+
+/* Fraction stack for the acceleration frame */
+.formula-acceleration {
+  top: 30%;
+  left: 30%;
+}
+
+/* Higher specificity than `.formula .tgt`, which would otherwise force
+   inline-block and drop the numerator/denominator onto the text baseline. */
+.formula .fraction-row {
+  display: inline-flex;
+  align-items: center;
+}
+
+.formula .fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 0.14em;
+  vertical-align: middle;
+}
+
+.fraction .numerator,
+.fraction .denominator {
+  padding: 0 0.16em;
+  line-height: 1.05;
+}
+
+.fraction .fraction-line {
+  position: static;
+  width: 100%;
+  min-width: 1.6em;
+  height: 2px;
+  margin: 0.08em 0;
+  background: #8fc6bc;
+}
+
+/* Diagram groups become measurable boxes */
+.diagram-canvas .axes-group,
+.diagram-canvas .arrow-group,
+.diagram-canvas .net-diagram {
+  position: absolute;
+  display: block;
+}
+
+.diagram-canvas .axes-group {
+  inset: 4% 6%;
+}
+
+.diagram-canvas .axes-group .diagram-axis-x {
+  top: 54%;
+  left: 0;
+  width: 100%;
+}
+
+.diagram-canvas .axes-group .diagram-axis-y {
+  top: 0;
+  left: 48%;
+  height: 100%;
+}
+
+.board-arrow .system-box {
+  top: 26%;
+  left: 56%;
+  width: 30%;
+  height: 46%;
+}
+
+.board-arrow .arrow-group {
+  top: 30%;
+  left: 8%;
+  width: 40%;
+  height: 26%;
+}
+
+.board-arrow .arrow-group .force-arrow {
+  top: 66%;
+  left: 0;
+  width: 100%;
+}
+
+.board-arrow .arrow-group .force-label {
+  top: 0;
+  left: 22%;
+}
+
+.board-vector .vector-group {
+  top: 22%;
+  left: 10%;
+  width: 44%;
+  height: 34%;
+}
+
+.board-vector .vector-group .vector-arrow {
+  top: 78%;
+  left: 0;
+  width: 100%;
+}
+
+.board-vector .vector-group .vector-label {
+  top: 0;
+  left: 10%;
+}
+
+.board-vector .vector-point {
+  top: 58%;
+  left: 62%;
+  width: 11px;
+  height: 11px;
+}
+
+.diagram-canvas .net-diagram {
+  inset: 2%;
+}
+
+.board-net .net-diagram .diagram-axis-x {
+  top: 62%;
+  left: 4%;
+  width: 90%;
+}
+
+.board-net .net-diagram .diagram-axis-y {
+  top: 6%;
+  left: 46%;
+  height: 84%;
+}
+
+.board-net .net-diagram .system-box {
+  top: 40%;
+  left: 8%;
+  width: 22%;
+  height: 34%;
+}
+
+.board-net .net-group {
+  top: 16%;
+  left: 40%;
+  width: 46%;
+  height: 40%;
+}
+
+.board-net .net-group .net-arrow {
+  top: 74%;
+  left: 0;
+  width: 100%;
+}
+
+.board-net .net-group .net-label {
+  top: 0;
+  left: 30%;
+}
+
+/* Circuit frames for the energy domain */
+.circuit-loop {
+  position: absolute;
+  inset: 14% 12%;
+  border: 2px solid #5d9890;
+  border-radius: 6px;
+}
+
+.circuit-battery {
+  position: absolute;
+  top: 34%;
+  left: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 15%;
+  height: 30%;
+  color: #d8efe7;
+  background: #35645f;
+  border: 1px solid #83c4b7;
+  border-radius: 4px;
+  font-family: "DM Mono", monospace;
+  font-size: 16px;
+}
+
+.circuit-resistor {
+  position: absolute;
+  top: 36%;
+  right: 8%;
+  width: 18%;
+  height: 24%;
+  background: repeating-linear-gradient(90deg, #d0a06f 0 4px, #172d31 4px 8px);
+  border: 1px solid #e0b98d;
+  border-radius: 3px;
+}
+
+.board-current .arrow-group {
+  position: absolute;
+  top: 30%;
+  left: 12%;
+  width: 52%;
+  height: 26%;
+}
+
+.board-current .arrow-group .force-arrow {
+  top: 66%;
+  left: 0;
+  width: 100%;
+}
+
+.board-current .arrow-group .force-label {
+  top: 0;
+  left: 40%;
+}
+
+.board-current .vector-point {
+  top: 44%;
+  left: 74%;
+}
+
+.board-transfer .net-diagram .diagram-axis-x {
+  top: 70%;
+  left: 4%;
+  width: 90%;
+}
+
+.board-transfer .net-diagram .system-box {
+  top: 34%;
+  left: 6%;
+  width: 24%;
+  height: 34%;
+}
+
+.board-transfer .net-group {
+  top: 20%;
+  left: 38%;
+  width: 46%;
+  height: 38%;
+}
+
+.board-transfer .net-group .net-arrow {
+  top: 72%;
+  left: 0;
+  width: 100%;
+}
+
+.board-transfer .net-group .net-label {
+  top: 0;
+  left: 34%;
+}
+
+/* The overlay is a button now: keep it invisible until it matters */
+button.target-box {
+  cursor: pointer;
+  appearance: none;
+}
+
+button.target-box:hover {
+  border-color: rgba(239, 138, 85, 0.85);
+}
+
+/* With several overlapping candidates per frame, per-box labels collide.
+   Show the label only for the chosen target and on hover/focus. */
+button.target-box .target-box-label {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+button.target-box:hover .target-box-label,
+button.target-box:focus-visible .target-box-label,
+button.target-box.is-selected .target-box-label {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.target-box .target-box-label {
+    transition: none;
+  }
+}
+
+/* Fixed logical coordinate space for the board, scaled to its container.
+   Keeps every target's percentage geometry identical at any viewport width. */
+.stage-scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 675px;
+  transform-origin: top left;
 }

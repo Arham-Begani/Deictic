@@ -2,94 +2,124 @@
 
 ## Central claim
 
-Ordinary captions can preserve spoken words while losing the visual referent required to understand STEM instruction.
+Ordinary captions can preserve spoken words while losing the visual referent
+required to understand STEM instruction. Deictic resolves those references into
+explicit visual targets.
 
-Deictic resolves those references into explicit visual targets.
+## Why an accuracy number alone is not proof
+
+A fixture with one visual target per frame makes 10/10 unavoidable: the resolver
+"scores" a single candidate and picks it. The first version of this fixture had
+exactly that flaw.
+
+The fixture therefore places several plausible targets in every frame — the
+whole equation, each of its terms, a chalk note, a diagram region — and reports
+three numbers side by side.
 
 ## Primary metric
 
 `unresolved_deictic_references`
 
-Format:
+```text
+plain captions -> Deictic
+       10      ->    0
+```
 
-`baseline → Deictic`
+## Load-bearing metric
 
-Example only:
+`naive_heuristic_wrong`
 
-`8 → 0`
+A second resolver runs on the same data: pick the largest target near the
+timestamp. This is what a system faking reference resolution would do.
 
-The actual number must come from the final fixture.
+```text
+Naive "biggest nearby": 7 of 10 wrong
+Deictic:                0 of 10 wrong
+```
 
-## Secondary metric
+If the distractors were decorative, both numbers would match. The gap is the
+evidence that resolution is doing work.
 
-`correctly_resolved / total_deictic_references`
+## Secondary metrics
 
-Example only:
+```text
+Candidate targets weighed:  36   (across 10 references)
+Distractors rejected:       26
+Correctly resolved:      10/10
+Geometry agreement:       ~0.94 mean IoU, measured vs annotated
+```
 
-`8/8`
-
-Do not publish the example unless the fixture produces it.
+Second domain (energy transfer, 6 references): 51 candidates weighed, 45
+distractors rejected, naive 5 wrong, Deictic 0 wrong, 6/6 correct.
 
 ## Evaluation fixture
 
-Create one fixed lecture with 8–12 deictic references.
+`data/fixture.ts` — a fixed mechanics lecture with 10 deictic references.
 
-Each reference must have:
-- transcript phrase
-- timestamp
-- target ID
-- target type
+Each reference carries:
+- transcript phrase and its source timestamp
+- ground-truth target ID and type
 - ground-truth bounding box
 - expected label
 
+Each frame carries 3–4 visual targets, of which one is correct.
+
+Ground-truth geometry is **generated, not estimated**: `npm run measure` opens
+`/dev/measure` in a real browser, reads the bounding box of every element
+carrying `data-target-id`, and writes `data/measured-boxes.ts`.
+
 ## Baseline
 
-Run the same transcript with no visual resolution.
-
-Count every deictic reference that remains semantically unresolved.
+Run the same transcript with no visual resolution. Every deictic reference
+remains semantically unresolved. Baseline = total references.
 
 ## Deictic
 
-Run the full resolver.
-
 A reference counts as resolved only if:
 1. the system identifies a target;
-2. the target matches ground truth;
-3. the target can be highlighted;
+2. that target ID matches ground truth;
+3. the target can be highlighted at its measured position;
 4. the result is tied to the correct timestamp.
 
 ## Adversarial test
 
-Create a second fixture where:
-- the original equation moves;
-- or a similar equation appears nearby;
-- or the referenced target is removed.
+`data/fixture.ts` exports `adversarialFixture`, in which the referenced `−v₀`
+term is replaced by a plain `v₀` in a different board position.
 
-The system must not blindly reuse the previous target.
+The system must not reuse the previous target. `runAdversarialVerification`
+re-runs the resolver against the changed frame from scratch and reports:
 
-Expected behavior:
-`previous target invalid`
+```text
+Previous target: INVALIDATED
+Reason:          target_moved
+IoU with old box: 0.00
+Re-resolved to:  v0   (not the cached -v0)
+```
 
-This is important because a hardcoded lookup would otherwise pass the normal demo.
+Reporting the *re-run* answer, not just the invalidation, is what distinguishes
+a real re-resolution from a hardcoded "invalid" string.
 
 ## Proof UI
 
-Show:
+The verification panel displays, all recalculated at render time:
 
 ```text
 VERIFICATION
 
-Deictic references: 8
-Baseline unresolved: 8
-Deictic unresolved: 0
-Correctly resolved: 8/8
+Deictic references:            10
+Candidate targets weighed:     36
+Distractors rejected:          26
 
-Adversarial case:
-Target moved
-Previous reference: INVALIDATED
+Unresolved - plain captions:   10
+Wrong      - naive heuristic:   7
+Unresolved - Deictic:           0
+Correctly resolved:         10/10
+
+Geometry agreement: 4/4 boxes, mean IoU 0.94
 ```
 
-Only display actual values.
+`npm run probe` prints the same values, plus the full ranked candidate list and
+per-signal score breakdown for every reference, from the command line.
 
 ## Honest refusal
 
@@ -100,3 +130,7 @@ It does NOT prove:
 - interpreter replacement;
 - perfect lecture understanding;
 - general STEM comprehension.
+
+The cross-modal lexicon in `lib/lexicon.ts` is hand-built and covers the
+notation used in these two lectures. Arbitrary lectures would require OCR and a
+learned model in its place.
